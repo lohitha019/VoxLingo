@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoxLingo — Audio &amp; YouTube Translation Studio</title>
+  <meta name="description" content="Translate recorded audio, live speech, and YouTube video transcripts into any language with persistent searchable history and subtitle exports.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E5E5E'/%3E%3Cpath d='M16 7a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0v-6a3 3 0 0 0-3-3Z' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpath d='M22 15v1a6 6 0 0 1-12 0v-1M16 22v3' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brand-home-btn" aria-label="Go to Translate Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </span>
+        <span class="brand-name">VoxLingo</span>
+      </button>
+
+      <nav class="nav-segment" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" id="nav-translate" data-view="translate">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+            <path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+          </svg>
+          Translate
+        </button>
+        <button type="button" class="nav-btn" id="nav-history" data-view="history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+          </svg>
+          History
+          <span class="nav-count" id="nav-history-count">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- TRANSLATE VIEW -->
+    <section class="view-panel active" id="view-translate" aria-label="Translation Studio">
+      <div class="studio-header">
+        <h1>Translate audio and YouTube links into any language</h1>
+        <p>Paste a YouTube link, upload an audio file, or speak directly. Every transcript is saved in your searchable history for instant access.</p>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-main">
+          <!-- COMPOSER CARD -->
+          <div class="composer-card">
+            <div class="mode-tabs" role="tablist" aria-label="Input source">
+              <button type="button" role="tab" aria-selected="true" class="mode-tab active" id="tab-youtube" data-mode="youtube">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>
+                  <path d="m10 15 5-3-5-3z"/>
+                </svg>
+                YouTube Link
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="mode-tab" id="tab-audio" data-mode="audio">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+                </svg>
+                Audio File
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="mode-tab" id="tab-mic" data-mode="mic">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+                Live Mic
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="mode-tab" id="tab-text" data-mode="text">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/>
+                </svg>
+                Text
+              </button>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="lang-bar">
+              <div class="lang-select-wrap">
+                <label class="lang-label" for="source-lang-select">From</label>
+                <select id="source-lang-select" class="select-field"></select>
+              </div>
+              <button type="button" class="swap-btn" id="swap-langs-btn" title="Swap languages" aria-label="Swap source and target languages">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
+                </svg>
+              </button>
+              <div class="lang-select-wrap">
+                <label class="lang-label" for="target-lang-select">Translate To</label>
+                <select id="target-lang-select" class="select-field"></select>
+              </div>
+            </div>
+
+            <!-- Quick Target Chips -->
+            <div class="quick-langs" id="quick-langs-bar" aria-label="Popular target languages">
+              <span class="quick-langs-label">Quick pick:</span>
+            </div>
+
+            <!-- Mode Bodies -->
+            <div class="composer-body">
+              <!-- YouTube Mode -->
+              <div class="source-pane active" id="pane-youtube">
+                <div class="field-group">
+                  <label class="field-label" for="youtube-url-input">Paste a YouTube video, Shorts, or Live URL</label>
+                  <div class="url-row">
+                    <input type="url" id="youtube-url-input" class="text-input" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+                    <button type="button" class="btn btn-secondary" id="paste-yt-btn">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                      </svg>
+                      Paste
+                    </button>
+                  </div>
+                </div>
+
+                <div class="yt-preview hidden" id="yt-preview-card">
+                  <img id="yt-preview-img" class="yt-thumb" src="" alt="YouTube video thumbnail">
+                  <div class="yt-meta">
+                    <div class="yt-meta-title" id="yt-preview-title"></div>
+                    <div class="yt-meta-sub" id="yt-preview-author"></div>
+                  </div>
+                </div>
+
+                <details class="manual-fallback" id="yt-manual-details">
+                  <summary>Video has disabled captions? Paste transcript manually (optional)</summary>
+                  <div class="manual-fallback-body">
+                    <p class="helper-note">If a video doesn't expose captions, paste its transcript below to translate and save it with the video title and thumbnail.</p>
+                    <textarea id="yt-manual-transcript" class="textarea-input" placeholder="Paste transcript lines here..."></textarea>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Audio File Mode -->
+              <div class="source-pane" id="pane-audio">
+                <input type="file" id="audio-file-input" class="sr-only" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.flac,.aac,.mp4">
+                <div class="dropzone" id="audio-dropzone" role="button" tabindex="0" aria-label="Upload audio file">
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                    </svg>
+                  </div>
+                  <div class="dropzone-title">Drop an audio file here, or click to browse</div>
+                  <div class="dropzone-sub">Supports MP3, WAV, M4A, OGG, FLAC, WebM (up to 50 MB)</div>
+                </div>
+
+                <div class="audio-selected hidden" id="audio-selected-box">
+                  <div class="audio-selected-head">
+                    <div>
+                      <div class="audio-file-name" id="audio-file-name"></div>
+                      <div class="audio-file-size" id="audio-file-size"></div>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="clear-audio-btn">Remove</button>
+                  </div>
+                  <audio id="audio-preview-player" controls></audio>
+                  <div class="field-group">
+                    <label class="field-label" for="audio-title-input">Title for history (optional)</label>
+                    <input type="text" id="audio-title-input" class="text-input" placeholder="e.g., Team standup notes or lecture clip">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Mic Mode -->
+              <div class="source-pane" id="pane-mic">
+                <div class="mic-stage">
+                  <button type="button" class="mic-btn-main" id="mic-record-btn" aria-label="Start recording">
+                    <svg id="mic-icon-start" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                    <svg id="mic-icon-stop" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                      <rect x="6" y="6" width="12" height="12" rx="2"/>
+                    </svg>
+                  </button>
+                  <canvas id="waveform-canvas" class="waveform-canvas" width="380" height="44" aria-hidden="true"></canvas>
+                  <div class="mic-status" id="mic-status-text">Click the microphone to start speaking</div>
+                  <div class="mic-timer" id="mic-timer" style="display:none">00:00</div>
+                </div>
+
+                <div class="field-group mic-transcript-box">
+                  <label class="field-label" for="mic-transcript-input">Captured speech (editable before translating)</label>
+                  <textarea id="mic-transcript-input" class="textarea-input" placeholder="Your live speech transcript will appear here as you speak..."></textarea>
+                </div>
+              </div>
+
+              <!-- Text Mode -->
+              <div class="source-pane" id="pane-text">
+                <div class="field-group">
+                  <label class="field-label" for="direct-text-input">Paste or type text to translate and save to history</label>
+                  <textarea id="direct-text-input" class="textarea-input" style="min-height:150px" placeholder="Enter any text, speech transcript, or dialogue here..."></textarea>
+                </div>
+                <div class="field-group" style="margin-top:12px">
+                  <label class="field-label" for="direct-title-input">Title for history (optional)</label>
+                  <input type="text" id="direct-title-input" class="text-input" placeholder="e.g., Keynote intro or interview excerpt">
+                </div>
+              </div>
+
+              <!-- Status / Error Banner -->
+              <div class="status-banner hidden" id="composer-status" role="alert"></div>
+
+              <!-- Footer Action Bar -->
+              <div class="composer-footer">
+                <span class="helper-note" id="composer-hint">Automatically pulls captions, creates timestamps, and saves to history.</span>
+                <button type="button" class="btn btn-primary" id="submit-translate-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                    <path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+                  </svg>
+                  <span id="submit-btn-label">Transcribe &amp; Translate</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESULT WORKSPACE -->
+          <article class="result-card hidden" id="result-card" aria-label="Translation result">
+            <div class="result-header">
+              <div class="result-title-block">
+                <img id="result-thumb" class="result-thumb" src="" alt="" style="display:none">
+                <div class="result-title-text">
+                  <h2 class="result-title" id="result-title"></h2>
+                  <div class="result-meta-row" id="result-meta-row"></div>
+                </div>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="icon-btn" id="result-fav-btn" title="Save to favorites" aria-label="Toggle favorite">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="result-speak-btn" title="Listen to translated audio">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span id="speak-btn-label">Listen</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="result-copy-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                  </svg>
+                  Copy
+                </button>
+                <div class="dropdown-wrap">
+                  <button type="button" class="btn btn-secondary btn-sm" id="result-export-btn" aria-haspopup="true" aria-expanded="false">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    Export
+                  </button>
+                  <div class="dropdown-menu" id="export-dropdown-menu" role="menu">
+                    <button type="button" class="dropdown-item" data-export="txt" role="menuitem">Plain Text <span>.TXT</span></button>
+                    <button type="button" class="dropdown-item" data-export="srt" role="menuitem">Subtitles <span>.SRT</span></button>
+                    <button type="button" class="dropdown-item" data-export="vtt" role="menuitem">WebVTT <span>.VTT</span></button>
+                    <button type="button" class="dropdown-item" data-export="json" role="menuitem">Structured Data <span>.JSON</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-toolbar">
+              <div class="view-toggle" role="group" aria-label="Transcript display mode">
+                <button type="button" class="view-toggle-btn active" data-result-view="split">Side-by-Side</button>
+                <button type="button" class="view-toggle-btn" data-result-view="timestamps">Timestamps</button>
+                <button type="button" class="view-toggle-btn" data-result-view="translated">Translated</button>
+                <button type="button" class="view-toggle-btn" data-result-view="original">Original</button>
+              </div>
+              <div class="toolbar-right">
+                <div class="mini-search">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                  </svg>
+                  <input type="search" id="result-find-input" placeholder="Find in transcript..." aria-label="Find in transcript">
+                </div>
+                <div class="retranslate-group">
+                  <select id="retranslate-lang-select" class="select-field" aria-label="Re-translate to another language"></select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="retranslate-btn">Re-translate</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-body" id="result-body"></div>
+          </article>
+        </div>
+
+        <!-- SIDEBAR: RECENT HISTORY -->
+        <aside class="recent-sidebar" aria-label="Recent history">
+          <div class="sidebar-head">
+            <h2>Recent History</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="sidebar-view-all-btn">View all</button>
+          </div>
+          <div class="sidebar-list" id="sidebar-recent-list">
+            <div class="empty-state" style="padding:20px 10px">
+              <p>Your translated audio and YouTube transcripts will appear here for quick access.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section class="view-panel" id="view-history" aria-label="Translation History">
+      <div class="history-header">
+        <div>
+          <h1>Searchable History</h1>
+          <p>Reopen any past audio file, live recording, or YouTube transcript—or re-translate it into a new language in one click.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="clear-history-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          Clear All
+        </button>
+      </div>
+
+      <div class="history-controls">
+        <div class="history-search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="history-search-input" class="text-input" placeholder="Search titles, URLs, or transcript text... (Ctrl+K)">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label class="sr-only" for="history-lang-filter">Filter by target language</label>
+          <select id="history-lang-filter" class="select-field" style="width:auto;min-width:205px">
+            <option value="all">All target languages</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-row" id="history-filter-chips" role="group" aria-label="Filter history by source type">
+        <button type="button" class="chip-btn active" data-filter="all">All</button>
+        <button type="button" class="chip-btn" data-filter="youtube">YouTube</button>
+        <button type="button" class="chip-btn" data-filter="audio_upload">Audio Files</button>
+        <button type="button" class="chip-btn" data-filter="live_mic">Live Mic</button>
+        <button type="button" class="chip-btn" data-filter="text">Text</button>
+        <button type="button" class="chip-btn" data-filter="favorites">Favorites</button>
+      </div>
+
+      <div class="history-list" id="history-list-container"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>VoxLingo Studio · Stored locally in SQLite</span>
+    <span id="footer-engine-status">Checking backend capabilities...</span>
+  </footer>
+
+  <!-- Confirm Clear History Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <h3 id="confirm-modal-title">Clear all history?</h3>
+      <p>This will permanently delete all saved transcripts and translations from your local history database.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-accept-btn">Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
